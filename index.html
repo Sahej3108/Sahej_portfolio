@@ -1,0 +1,2616 @@
+
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahej Malhotra - AI Engineer · Multi-Agent LLMs & RAG Systems</title>
+  <meta name="description" content="Portfolio of Sahej Malhotra - Dual-degree candidate (B.S. Data Science, IIT Madras + B.Tech CSE), AIR 4 IIT Bombay NEC. Building grounded RAG pipelines, LangGraph multi-agent workflows, and ML systems." />
+
+  <!-- Fonts: Newsreader (Editorial Research Serif), Plus Jakarta Sans (Technical UI), JetBrains Mono (Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — ARCHIVAL PAPER (DEFAULT) & CARBON COMPUTE
+       ========================================================================== */
+    :root,
+    [data-theme="paper"] {
+      --bg: #F5F2EB;
+      --bg-elevated: #FCFBF8;
+      --bg-recessed: #EBE6DC;
+      --bg-code: #181816;
+      --ink: #151514;
+      --ink-secondary: #4E4C46;
+      --ink-muted: #7C786F;
+      --border: #D5CFC3;
+      --border-strong: #151514;
+      --accent: #C84B24;          /* Vermilion engineering signal */
+      --accent-soft: rgba(200, 75, 36, 0.10);
+      --accent-border: rgba(200, 75, 36, 0.35);
+      --ok: #1B6B50;              /* Grounded telemetry emerald */
+      --ok-soft: rgba(27, 107, 80, 0.10);
+      --warn: #A86414;
+      --selection: rgba(200, 75, 36, 0.18);
+      --shadow-subtle: 0 1px 2px rgba(21, 21, 20, 0.04);
+    }
+
+    [data-theme="carbon"] {
+      --bg: #111110;
+      --bg-elevated: #181816;
+      --bg-recessed: #0B0B0A;
+      --bg-code: #080807;
+      --ink: #ECE9E1;
+      --ink-secondary: #A6A299;
+      --ink-muted: #6E6A62;
+      --border: #282724;
+      --border-strong: #ECE9E1;
+      --accent: #E5643C;
+      --accent-soft: rgba(229, 100, 60, 0.14);
+      --accent-border: rgba(229, 100, 60, 0.42);
+      --ok: #42B88E;
+      --ok-soft: rgba(66, 184, 142, 0.13);
+      --warn: #E09B3D;
+      --selection: rgba(229, 100, 60, 0.25);
+      --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ==========================================================================
+       RESET & BASE ARCHITECTURE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background: var(--selection);
+      color: var(--ink);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      background-image: radial-gradient(var(--border) 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+      background-position: -1px -1px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* Architectural Container */
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Registration Crosshair Accent */
+    .crosshair {
+      position: relative;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: "+";
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink-muted);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .crosshair::before {
+      top: -7px;
+      left: -5px;
+    }
+    .crosshair::after {
+      top: -7px;
+      right: -5px;
+    }
+
+    /* ==========================================================================
+       TOP TELEMETRY BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 52px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+    }
+
+    .nav-links a {
+      padding: 4px 0;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(27, 107, 80, 0.25);
+      white-space: nowrap;
+    }
+
+    .pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      animation: pulseAnim 2.2s infinite;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .theme-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      transition: border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--ink);
+    }
+
+    /* ==========================================================================
+       HERO SECTION — ASYMMETRIC ARCHITECTURAL DOSSIER
+       ========================================================================== */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-main {
+      padding: 56px 44px 48px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 36px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+    }
+
+    .tag-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.35rem, 4.3vw, 3.65rem);
+      line-height: 1.09;
+      letter-spacing: -0.02em;
+      margin-top: 18px;
+      color: var(--ink);
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-lede {
+      margin-top: 22px;
+      max-width: 65ch;
+      font-size: 1.03rem;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+    }
+
+    .hero-lede strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 20px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--ink);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+    }
+
+    .hero-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .meta-stat-val {
+      font-family: 'Newsreader', serif;
+      font-size: 1.35rem;
+      margin-top: 3px;
+      color: var(--ink);
+    }
+
+    .meta-stat-sub {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Hero Right Column — Portrait & Telemetry Spec */
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+    }
+
+    .portrait-box {
+      padding: 28px 28px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .portrait-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .portrait-frame {
+      width: 188px;
+      height: 188px;
+      border-radius: 50%;
+      padding: 5px;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-recessed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      border-radius: 50%;
+      display: block;
+      filter: contrast(1.02);
+    }
+
+    .portrait-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .portrait-initials {
+      font-family: 'Newsreader', serif;
+      font-size: 2.5rem;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .load-photo-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      padding: 4px 8px;
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      cursor: pointer;
+    }
+
+    .portrait-caption {
+      margin-top: 14px;
+    }
+
+    .portrait-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .portrait-loc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-link-cell {
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .quick-link-cell:nth-child(2n) {
+      border-right: none;
+    }
+    .quick-link-cell:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .quick-link-cell:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .spec-list {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+    }
+
+    .spec-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .spec-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .spec-val {
+      text-align: right;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       SECTION HEADERS
+       ========================================================================== */
+    .section-block {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      padding: 36px 44px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--bg);
+    }
+
+    .section-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      max-width: 48ch;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    /* ==========================================================================
+       SECTION 01: INTERACTIVE CODEMIND LANGGRAPH STATE VISUALIZER
+       ========================================================================== */
+    .workbench {
+      background: var(--bg-recessed);
+      padding: 32px 44px 36px;
+    }
+
+    .workbench-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workbench-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+    }
+
+    .badge-outline {
+      padding: 3px 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+    }
+
+    .run-trace-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+
+    .run-trace-btn:hover {
+      opacity: 0.9;
+    }
+
+    .run-trace-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* DAG Pipeline Grid */
+    .dag-pipeline {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr 0.95fr 1fr 1.05fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .dag-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .dag-stage-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dag-node {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dag-node:hover {
+      border-color: var(--ink);
+    }
+
+    .dag-node.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--bg);
+    }
+
+    .dag-node.completed {
+      border-color: var(--ok);
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .node-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+
+    .dag-node.active .node-status-dot {
+      background: var(--accent);
+    }
+    .dag-node.completed .node-status-dot {
+      background: var(--ok);
+    }
+
+    .node-title {
+      font-weight: 600;
+      font-size: 0.84rem;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .node-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    /* State Inspector Console under DAG */
+    .inspector-panel {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .inspector-detail {
+      padding: 20px 22px;
+      border-right: 1px solid var(--border);
+    }
+
+    .inspector-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .inspector-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .inspector-body {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    .inspector-log {
+      background: var(--bg-code);
+      color: #E5E2DC;
+      padding: 18px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      max-height: 195px;
+      overflow-y: auto;
+    }
+
+    .log-ts { color: #78756E; }
+    .log-tag { color: #E5643C; font-weight: 600; }
+    .log-ok { color: #42B88E; }
+
+    /* ==========================================================================
+       SECTION 02: ENGINEERING PROJECTS LEDGER
+       ========================================================================== */
+    .filter-bar {
+      padding: 14px 44px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-elevated);
+    }
+
+    .filter-tab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      background: var(--bg);
+      transition: all 0.15s;
+    }
+
+    .filter-tab.active,
+    .filter-tab:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .project-card {
+      padding: 34px 44px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      background: var(--bg);
+      transition: background 0.2s ease;
+    }
+
+    .project-card:nth-child(2n) {
+      border-right: none;
+    }
+
+    .project-card:hover {
+      background: var(--bg-elevated);
+    }
+
+    .project-card.hidden {
+      display: none;
+    }
+
+    .proj-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+
+    .proj-link {
+      color: var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 1px;
+      font-weight: 500;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .proj-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .proj-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1.22;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+
+    .proj-summary {
+      margin-top: 10px;
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+      line-height: 1.62;
+    }
+
+    .proj-points {
+      margin-top: 14px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .proj-points li {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    .proj-points li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-size: 0.78rem;
+    }
+
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .stack-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       SECTION 03: LIVE RAG EVALUATION CONSOLE (RESUME CORPUS)
+       ========================================================================== */
+    .rag-workbench {
+      padding: 34px 44px 40px;
+      background: var(--bg-recessed);
+    }
+
+    .rag-query-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .rag-input {
+      flex: 1;
+      padding: 13px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      background: var(--bg-elevated);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      outline: none;
+    }
+
+    .rag-input:focus {
+      border-color: var(--accent);
+    }
+
+    .rag-submit {
+      padding: 0 22px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .rag-submit:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .preset-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+    }
+
+    .preset-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .rag-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .rag-col-head {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .rag-chunks-pane {
+      border-right: 1px solid var(--border);
+    }
+
+    .chunks-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chunk-card {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color 0.15s;
+    }
+
+    .chunk-card.highlighted {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chunk-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .chunk-score {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .chunk-score.low {
+      color: var(--warn);
+    }
+
+    .chunk-text {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .rag-answer-pane {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rag-answer-body {
+      padding: 22px 24px;
+      font-size: 0.93rem;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .cite-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      margin: 0 2px;
+    }
+
+    .abstain-box {
+      padding: 14px 16px;
+      border-left: 3px solid var(--warn);
+      background: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .rag-telemetry-foot {
+      padding: 11px 20px;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    /* ==========================================================================
+       SECTION 04: TECHNICAL SPECIFICATION MATRIX
+       ========================================================================== */
+    .skills-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .skill-cell {
+      padding: 28px 34px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .skill-cell:nth-child(3n) {
+      border-right: none;
+    }
+    .skill-cell:nth-last-child(-n+3) {
+      border-bottom: none;
+    }
+
+    .skill-cat-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+
+    .skill-cat-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 4px 0 14px;
+      color: var(--ink);
+    }
+
+    .skill-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .skill-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+    }
+
+    .skill-item.core {
+      border-color: var(--ink);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       SECTION 05: EXPERIENCE, DUAL-DEGREE & DISTINCTIONS
+       ========================================================================== */
+    .ledger-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ledger-col {
+      padding: 36px 44px;
+    }
+
+    .ledger-col:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .ledger-subhead {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .timeline-entry {
+      padding-bottom: 26px;
+      margin-bottom: 26px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .timeline-entry:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .entry-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+
+    .entry-role {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--ink);
+    }
+
+    .entry-org {
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .entry-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .entry-list li {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      padding-left: 15px;
+      position: relative;
+    }
+
+    .entry-list li::before {
+      content: "·";
+      position: absolute;
+      left: 3px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .edu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .edu-card {
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .edu-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .edu-degree {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-top: 4px;
+    }
+
+    .edu-school {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .honours-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .honours-list li {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+
+    .honour-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem;
+      padding: 2px 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       FOOTER / DISPATCH
+       ========================================================================== */
+    .footer {
+      padding: 48px 44px;
+      background: var(--bg-elevated);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 28px;
+    }
+
+    .footer-heading {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      max-width: 18ch;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .copy-email-btn {
+      padding: 11px 16px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      transition: background 0.15s;
+    }
+
+    .copy-email-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .footer-right {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      justify-content: flex-end;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1060px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .hero-main {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .dag-pipeline {
+        grid-template-columns: 1fr 1fr;
+      }
+      .inspector-panel,
+      .rag-split,
+      .ledger-two-col {
+        grid-template-columns: 1fr;
+      }
+      .inspector-detail,
+      .rag-chunks-pane,
+      .ledger-col:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .skills-matrix {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .skill-cell:nth-child(3n) {
+        border-right: 1px solid var(--border);
+      }
+      .skill-cell:nth-child(2n) {
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links,
+      .status-pill {
+        display: none;
+      }
+      .hero-main,
+      .section-header,
+      .workbench,
+      .project-card,
+      .rag-workbench,
+      .ledger-col,
+      .footer {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+      .filter-bar {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+      .projects-grid,
+      .skills-matrix,
+      .dag-pipeline,
+      .hero-meta-strip {
+        grid-template-columns: 1fr;
+      }
+      .project-card,
+      .skill-cell {
+        border-right: none !important;
+      }
+      .rag-query-bar {
+        flex-direction: column;
+      }
+      .rag-submit {
+        padding: 12px;
+      }
+      .footer-right {
+        text-align: left;
+      }
+      .footer-links {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY TELEMETRY NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        <span>SAHEJ MALHOTRA // AI &amp; ML</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#architecture">01.Agent_DAG</a>
+        <a href="#projects">02.Systems</a>
+        <a href="#rag-console">03.RAG_Eval</a>
+        <a href="#stack">04.Spec</a>
+        <a href="#credentials">05.Dossier</a>
+      </nav>
+
+      <div class="topbar-controls">
+        <span class="status-pill">
+          <span class="pulse"></span>
+          SEEKING AI/ML INTERNSHIP
+        </span>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch color theme">
+          [ MODE: PAPER ]
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+
+    <!-- HERO SECTION -->
+    <section class="hero crosshair">
+      <div class="hero-main">
+        <div>
+          <div class="eyebrow-row">
+            <span class="tag-accent">DUAL DEGREE · IIT MADRAS + B.TECH CSE</span>
+            <span>·</span>
+            <span>AIR 4 - IIT BOMBAY NEC</span>
+          </div>
+
+          <h1 class="hero-title">
+            Engineering <em>context-grounded</em> RAG pipelines &amp; stateful multi-agent LLM systems.
+          </h1>
+
+          <p class="hero-lede">
+            I’m <strong>Sahej Malhotra</strong>, an AI &amp; Machine Learning undergraduate focused on making language models reliable in production. From orchestrating <strong>9 parallel code-review agents in LangGraph</strong> to building <strong>anti-hallucination FAISS retrieval pipelines</strong> and predictive ML workflows, I care about verifiable outputs over black-box demos.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#architecture" class="btn-primary">
+              <span>Inspect CodeMind Architecture</span>
+              <span>↓</span>
+            </a>
+            <a href="#rag-console" class="btn-secondary">
+              <span>Query Resume via RAG</span>
+            </a>
+            <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="btn-secondary">
+              <span>GitHub /Sahej3108 ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-meta-strip">
+          <div>
+            <div class="meta-stat-label">Agent Orchestration</div>
+            <div class="meta-stat-val">LangGraph + RAG</div>
+            <div class="meta-stat-sub">Hierarchical conflict resolution</div>
+          </div>
+          <div>
+            <div class="meta-stat-label">Academic Track</div>
+            <div class="meta-stat-val">IIT Madras (B.S.)</div>
+            <div class="meta-stat-sub">+ B.Tech CSE (8.0 CGPA)</div>
+          </div>
+          <div>
+            <div class="meta-stat-label">National Standing</div>
+            <div class="meta-stat-val">All-India Rank 4</div>
+            <div class="meta-stat-sub">NEC, IIT Bombay</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT ASIDE: PORTRAIT + TELEMETRY -->
+      <aside class="hero-aside">
+        <div class="portrait-box">
+          <div class="portrait-header">
+            <span>FIG 01 // PROFILE</span>
+            <span>NEW DELHI, IN</span>
+          </div>
+
+          <div class="portrait-frame" id="portraitFrame">
+            <img
+              id="portraitImg"
+              src="./sahej.jpg"
+              alt="Sahej Malhotra - AI & ML Engineer"
+            />
+            <div class="portrait-fallback" id="portraitFallback">
+              <div class="portrait-initials">SM</div>
+              <label class="load-photo-btn" for="photoFileInput">
+                [ Load Portrait Photo ]
+              </label>
+              <input type="file" id="photoFileInput" accept="image/*" style="display:none" />
+            </div>
+          </div>
+
+          <div class="portrait-caption">
+            <div class="portrait-name">Sahej Malhotra</div>
+            <div class="portrait-loc">AI Engineer Intern · GenAI &amp; ML</div>
+          </div>
+        </div>
+
+        <div class="quick-links-grid">
+          <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="quick-link-cell">
+            <span>GITHUB</span><span>↗</span>
+          </a>
+          <a href="https://www.linkedin.com/in/sahej-malhotra-832872280" target="_blank" rel="noopener" class="quick-link-cell">
+            <span>LINKEDIN</span><span>↗</span>
+          </a>
+          <a href="mailto:sahejmalhotra2920@gmail.com" class="quick-link-cell">
+            <span>EMAIL</span><span>→</span>
+          </a>
+          <a href="tel:+918920108362" class="quick-link-cell">
+            <span>+91-8920108362</span><span>→</span>
+          </a>
+        </div>
+
+        <div class="spec-list">
+          <div class="spec-row">
+            <span class="spec-key">GEN_AI</span>
+            <span class="spec-val">LangGraph, LangChain, RAG</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">VECTORS</span>
+            <span class="spec-val">FAISS, ChromaDB, Embeddings</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">INFERENCE</span>
+            <span class="spec-val">Groq LPU, OpenAI, Gemini, HF</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">ML_CORE</span>
+            <span class="spec-val">Scikit-learn, Pandas, SQL</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">SHIPPING</span>
+            <span class="spec-val">Flask, REST APIs, Streamlit</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECTION 01: INTERACTIVE CODEMIND LANGGRAPH ARCHITECTURE -->
+    <section class="section-block crosshair" id="architecture">
+      <div class="section-header">
+        <div>
+          <span class="section-index">01 // SYSTEM ARCHITECTURE SPOTLIGHT</span>
+          <h2 class="section-title">CodeMind: Hierarchical Multi-Agent Workflow</h2>
+        </div>
+        <p class="section-desc">
+          Single-prompt LLM code reviews hallucinate style rules and miss cross-cutting trade-offs. CodeMind solves this with a stateful LangGraph DAG-click any node to inspect its state contract, or simulate an execution trace.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-toolbar">
+          <div class="workbench-meta">
+            <span class="badge-outline">ORCHESTRATOR: LangGraph</span>
+            <span class="badge-outline">GROUNDING: LangChain RAG</span>
+            <span class="badge-outline">INFERENCE: Groq API</span>
+            <span class="badge-outline">AGENTS: 9 Parallel + 4 Hierarchical</span>
+          </div>
+
+          <button class="run-trace-btn" id="runTraceBtn">
+            <span>▶ Run Simulated Review Trace</span>
+          </button>
+        </div>
+
+        <!-- Interactive DAG Stages -->
+        <div class="dag-pipeline" id="dagContainer">
+          <!-- Stage 1 -->
+          <div class="dag-stage">
+            <div class="dag-stage-label">01. Grounding</div>
+            <button class="dag-node active" data-node="rag">
+              <div>
+                <div class="node-head">
+                  <span>INGEST + RAG</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Code &amp; Standards Retriever</div>
+              </div>
+              <div class="node-sub">AST parse + LangChain vector lookup</div>
+            </button>
+          </div>
+
+          <!-- Stage 2: Parallel 3x3 -->
+          <div class="dag-stage">
+            <div class="dag-stage-label">02. Parallel Analysis (9×)</div>
+            <button class="dag-node" data-node="err">
+              <div>
+                <div class="node-head">
+                  <span>CLUSTER A · 3× AGENTS</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Error &amp; Edge-Case Detection</div>
+              </div>
+              <div class="node-sub">Null derefs, race &amp; exception leaks</div>
+            </button>
+            <button class="dag-node" data-node="syn">
+              <div>
+                <div class="node-head">
+                  <span>CLUSTER B · 3× AGENTS</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Syntax &amp; Coding Standards</div>
+              </div>
+              <div class="node-sub">RAG-grounded style &amp; typing rules</div>
+            </button>
+            <button class="dag-node" data-node="scale">
+              <div>
+                <div class="node-head">
+                  <span>CLUSTER C · 3× AGENTS</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Scalability &amp; Complexity</div>
+              </div>
+              <div class="node-sub">N+1 queries, memory &amp; I/O bottlenecks</div>
+            </button>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="dag-stage">
+            <div class="dag-stage-label">03. Evaluation</div>
+            <button class="dag-node" data-node="mgr">
+              <div>
+                <div class="node-head">
+                  <span>AGGREGATION</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Category Review Managers</div>
+              </div>
+              <div class="node-sub">Deduplicates &amp; scores 9 agent findings</div>
+            </button>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="dag-stage">
+            <div class="dag-stage-label">04. Arbitration</div>
+            <button class="dag-node" data-node="conflict">
+              <div>
+                <div class="node-head">
+                  <span>ARBITRATOR</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Conflict Resolution Manager</div>
+              </div>
+              <div class="node-sub">Resolves trade-offs across categories</div>
+            </button>
+          </div>
+
+          <!-- Stage 5 -->
+          <div class="dag-stage">
+            <div class="dag-stage-label">05. Synthesis</div>
+            <button class="dag-node" data-node="refactor">
+              <div>
+                <div class="node-head">
+                  <span>PATCH GEN</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Refactoring Agent</div>
+              </div>
+              <div class="node-sub">Produces clean diff from consensus</div>
+            </button>
+            <button class="dag-node" data-node="valid">
+              <div>
+                <div class="node-head">
+                  <span>VERIFICATION</span>
+                  <span class="node-status-dot"></span>
+                </div>
+                <div class="node-title">Validation &amp; Viz Agent</div>
+              </div>
+              <div class="node-sub">Verifies patch + renders workflow graph</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Node State Inspector -->
+        <div class="inspector-panel">
+          <div class="inspector-detail">
+            <div class="inspector-kicker" id="inspKicker">STAGE 01 // RAG GROUNDING</div>
+            <div class="inspector-title" id="inspTitle">Code &amp; Standards Retriever</div>
+            <p class="inspector-body" id="inspBody">
+              Before any review agent executes, LangChain retrieves relevant engineering standards and architectural patterns from a vector store so critiques are anchored in retrieved context rather than raw model memory.
+            </p>
+          </div>
+          <div class="inspector-log" id="inspLog">
+            <div><span class="log-ts">[00:00.00]</span> <span class="log-tag">[LANGGRAPH_INIT]</span> Stateful workflow initialized. Click any node above or press "Run Simulated Review Trace".</div>
+            <div><span class="log-ts">[00:00.04]</span> <span class="log-ok">[RAG_INDEX]</span> Loaded PEP-8, OWASP &amp; internal repository conventions into context window.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: SELECTED ENGINEERING WORKS -->
+    <section class="section-block crosshair" id="projects">
+      <div class="section-header">
+        <div>
+          <span class="section-index">02 // SELECTED SYSTEMS &amp; PIPELINES</span>
+          <h2 class="section-title">Production-Minded Builds</h2>
+        </div>
+        <p class="section-desc">
+          Spanning multi-agent LLM orchestration, grounded vector retrieval, classical classification pipelines, and collaborative filtering deployment.
+        </p>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter projects">
+        <button class="filter-tab active" data-filter="all">ALL SYSTEMS [04]</button>
+        <button class="filter-tab" data-filter="genai">GEN-AI &amp; RAG [02]</button>
+        <button class="filter-tab" data-filter="ml">CLASSICAL ML &amp; DATA [02]</button>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <!-- Project 1 -->
+        <article class="project-card" data-cat="genai">
+          <div>
+            <div class="proj-top-row">
+              <span>SYS_01 // MULTI-AGENT ORCHESTRATION</span>
+              <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="proj-link">GitHub Source ↗</a>
+            </div>
+            <h3 class="proj-title">CodeMind: Multi-Agent LLM System for Code Review</h3>
+            <p class="proj-summary">
+              Automated code review engine orchestrating specialized parallel LLM agents inside a stateful LangGraph architecture with low-latency Groq inference.
+            </p>
+            <ul class="proj-points">
+              <li>Orchestrated 3 parallel agents per domain (error detection, syntax &amp; coding standards, scalability) feeding hierarchical Review Managers.</li>
+              <li>Engineered a dedicated Conflict Manager to arbitrate contradictory agent recommendations prior to automated code refactoring and validation.</li>
+              <li>Integrated LangChain RAG to ground critiques in retrieved coding standards, delivered via Streamlit with automated workflow diagram generation.</li>
+            </ul>
+          </div>
+          <div class="stack-row">
+            <span class="stack-chip">Python</span>
+            <span class="stack-chip">LangGraph</span>
+            <span class="stack-chip">LangChain</span>
+            <span class="stack-chip">RAG</span>
+            <span class="stack-chip">Groq API</span>
+            <span class="stack-chip">Streamlit</span>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="project-card" data-cat="genai">
+          <div>
+            <div class="proj-top-row">
+              <span>SYS_02 // SEMANTIC RETRIEVAL</span>
+              <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="proj-link">GitHub Source ↗</a>
+            </div>
+            <h3 class="proj-title">RAG PDF Question-Answering System</h3>
+            <p class="proj-summary">
+              Document intelligence pipeline enabling natural-language Q&amp;A over uploaded PDFs with strict context restriction and verifiable source-page citations.
+            </p>
+            <ul class="proj-points">
+              <li>Implemented end-to-end ingestion: text extraction, overlapping semantic chunking, Sentence-Transformers embeddings, and FAISS vector indexing.</li>
+              <li>Configured top-k semantic retrieval paired with context-restricted system prompts to suppress model hallucinations on unstated facts.</li>
+              <li>Built per-session isolated document indexing inside an interactive Streamlit interface returning answers alongside exact page references.</li>
+            </ul>
+          </div>
+          <div class="stack-row">
+            <span class="stack-chip">Python</span>
+            <span class="stack-chip">LangChain</span>
+            <span class="stack-chip">FAISS</span>
+            <span class="stack-chip">Sentence-Transformers</span>
+            <span class="stack-chip">LLM API</span>
+            <span class="stack-chip">Streamlit</span>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="project-card" data-cat="ml">
+          <div>
+            <div class="proj-top-row">
+              <span>SYS_03 // PREDICTIVE ANALYTICS</span>
+              <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="proj-link">GitHub Source ↗</a>
+            </div>
+            <h3 class="proj-title">Customer Churn Prediction &amp; BI Pipeline</h3>
+            <p class="proj-summary">
+              Supervised classification pipeline combined with an executive SQL + Power BI telemetry layer to identify high-risk customer segments.
+            </p>
+            <ul class="proj-points">
+              <li>Trained and evaluated Random Forest and Logistic Regression classifiers achieving <strong>82%+ accuracy</strong> across 7,000+ customer records.</li>
+              <li>Conducted deep exploratory data analysis (EDA) and feature engineering to isolate primary churn drivers across contract and usage cohorts.</li>
+              <li>Built a structured SQL data pipeline feeding interactive Power BI dashboards for stakeholder retention decisions.</li>
+            </ul>
+          </div>
+          <div class="stack-row">
+            <span class="stack-chip">Python</span>
+            <span class="stack-chip">Scikit-learn</span>
+            <span class="stack-chip">Random Forest</span>
+            <span class="stack-chip">Logistic Regression</span>
+            <span class="stack-chip">SQL</span>
+            <span class="stack-chip">Power BI</span>
+          </div>
+        </article>
+
+        <!-- Project 4 -->
+        <article class="project-card" data-cat="ml">
+          <div>
+            <div class="proj-top-row">
+              <span>SYS_04 // PERSONALIZATION ENGINE</span>
+              <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="proj-link">GitHub Source ↗</a>
+            </div>
+            <h3 class="proj-title">Collaborative Filtering Book Recommendation Engine</h3>
+            <p class="proj-summary">
+              End-to-end recommendation pipeline computing user-item vector similarity across sparse interaction matrices and serving predictions via Flask.
+            </p>
+            <ul class="proj-points">
+              <li>Processed and normalized <strong>10,000+ user-book interaction records</strong> with Pandas, filtering cold-start noise for reliable dense representations.</li>
+              <li>Computed user-item similarity matrices via collaborative filtering to rank personalized Top-N book recommendations in real time.</li>
+              <li>Packaged inference logic behind a lightweight Flask web application for interactive discovery.</li>
+            </ul>
+          </div>
+          <div class="stack-row">
+            <span class="stack-chip">Python</span>
+            <span class="stack-chip">Collaborative Filtering</span>
+            <span class="stack-chip">Pandas</span>
+            <span class="stack-chip">NumPy</span>
+            <span class="stack-chip">Flask</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 03: LIVE RAG INSPECTOR OVER SAHEJ'S RESUME -->
+    <section class="section-block crosshair" id="rag-console">
+      <div class="section-header">
+        <div>
+          <span class="section-index">03 // INTERACTIVE RETRIEVAL SANDBOX</span>
+          <h2 class="section-title">Inspect Sahej’s Profile via Grounded RAG</h2>
+        </div>
+        <p class="section-desc">
+          A live client-side lexical-vector retrieval workbench indexed on 8 chunks of my resume. Test a preset engineering query-or try an off-topic question to see the anti-hallucination abstention guard trigger.
+        </p>
+      </div>
+
+      <div class="rag-workbench">
+        <form class="rag-query-bar" id="ragForm">
+          <input
+            type="text"
+            class="rag-input"
+            id="ragInput"
+            placeholder="Ask about agentic workflows, hallucination mitigation, IIT Madras, or ML experience..."
+            autocomplete="off"
+          />
+          <button type="submit" class="rag-submit">Retrieve &amp; Synthesize ↵</button>
+        </form>
+
+        <div class="preset-chips">
+          <span class="preset-label">PRESETS:</span>
+          <button type="button" class="preset-btn" data-q="How does CodeMind resolve agent conflicts during code review?">CodeMind conflict arbitration</button>
+          <button type="button" class="preset-btn" data-q="How do you prevent hallucinations in RAG pipelines?">Anti-hallucination RAG</button>
+          <button type="button" class="preset-btn" data-q="Tell me about her IIT Madras dual degree and NEC rank">IIT Madras &amp; AIR 4</button>
+          <button type="button" class="preset-btn" data-q="What internships, SQL, and Power BI impact has she delivered?">Internship &amp; BI impact</button>
+          <button type="button" class="preset-btn" data-q="What is the recipe for sourdough bread?">Test Out-of-Scope Guard</button>
+        </div>
+
+        <div class="rag-split">
+          <!-- Left: Retrieved Chunks -->
+          <div class="rag-chunks-pane">
+            <div class="rag-col-head">
+              <span>TOP-K RETRIEVED CHUNKS (K=3)</span>
+              <span id="ragThresholdTag">THRESHOLD: 0.20</span>
+            </div>
+            <div class="chunks-list" id="chunksList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Grounded Synthesis -->
+          <div class="rag-answer-pane">
+            <div>
+              <div class="rag-col-head">
+                <span>CONTEXT-RESTRICTED GENERATION</span>
+                <span id="ragGuardBadge">GUARD: VERIFIED_GROUNDED</span>
+              </div>
+              <div class="rag-answer-body" id="ragAnswerBody">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <div class="rag-telemetry-foot">
+              <span>CORPUS: sahej_malhotra_cv_2026.pdf (8 chunks)</span>
+              <span id="ragLatency">SCORING: TF-IDF + Cosine Overlap</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: TECHNICAL CAPABILITY SPECIFICATION -->
+    <section class="section-block crosshair" id="stack">
+      <div class="section-header">
+        <div>
+          <span class="section-index">04 // TECHNICAL SPECIFICATION</span>
+          <h2 class="section-title">Stack &amp; Methods Matrix</h2>
+        </div>
+        <p class="section-desc">
+          Core tools across generative orchestration, vector search, supervised learning, and data engineering. Highlighted items represent primary daily drivers.
+        </p>
+      </div>
+
+      <div class="skills-matrix">
+        <div class="skill-cell">
+          <div class="skill-cat-id">DOM_01</div>
+          <div class="skill-cat-name">Generative AI &amp; Agentic LLMs</div>
+          <div class="skill-items">
+            <span class="skill-item core">RAG Architectures</span>
+            <span class="skill-item core">LangGraph</span>
+            <span class="skill-item core">LangChain</span>
+            <span class="skill-item core">Multi-Agent Systems</span>
+            <span class="skill-item">Prompt Engineering</span>
+            <span class="skill-item">Groq API</span>
+            <span class="skill-item">OpenAI / Gemini APIs</span>
+            <span class="skill-item">Hugging Face</span>
+          </div>
+        </div>
+
+        <div class="skill-cell">
+          <div class="skill-cat-id">DOM_02</div>
+          <div class="skill-cat-name">Vector Search &amp; Retrieval</div>
+          <div class="skill-items">
+            <span class="skill-item core">FAISS</span>
+            <span class="skill-item core">ChromaDB</span>
+            <span class="skill-item core">Text Embeddings</span>
+            <span class="skill-item">Sentence-Transformers</span>
+            <span class="skill-item">Semantic Search</span>
+            <span class="skill-item">Overlapping Chunking</span>
+          </div>
+        </div>
+
+        <div class="skill-cell">
+          <div class="skill-cat-id">DOM_03</div>
+          <div class="skill-cat-name">Machine Learning</div>
+          <div class="skill-items">
+            <span class="skill-item core">Scikit-learn</span>
+            <span class="skill-item core">Random Forest</span>
+            <span class="skill-item core">Logistic Regression</span>
+            <span class="skill-item">Decision Trees</span>
+            <span class="skill-item">KNN</span>
+            <span class="skill-item">Clustering</span>
+            <span class="skill-item">Collaborative Filtering</span>
+            <span class="skill-item">NLP Basics</span>
+          </div>
+        </div>
+
+        <div class="skill-cell">
+          <div class="skill-cat-id">DOM_04</div>
+          <div class="skill-cat-name">Languages &amp; Data Engineering</div>
+          <div class="skill-items">
+            <span class="skill-item core">Python</span>
+            <span class="skill-item core">SQL / MySQL</span>
+            <span class="skill-item core">Pandas</span>
+            <span class="skill-item core">NumPy</span>
+            <span class="skill-item">EDA &amp; Feature Eng.</span>
+            <span class="skill-item">ETL &amp; Data Wrangling</span>
+            <span class="skill-item">C / C++</span>
+            <span class="skill-item">Java</span>
+          </div>
+        </div>
+
+        <div class="skill-cell">
+          <div class="skill-cat-id">DOM_05</div>
+          <div class="skill-cat-name">Deployment &amp; Engineering Tools</div>
+          <div class="skill-items">
+            <span class="skill-item core">Flask</span>
+            <span class="skill-item core">REST APIs</span>
+            <span class="skill-item core">Streamlit</span>
+            <span class="skill-item">Git &amp; GitHub</span>
+            <span class="skill-item">Jupyter Notebook</span>
+            <span class="skill-item">Workflow Automation</span>
+          </div>
+        </div>
+
+        <div class="skill-cell">
+          <div class="skill-cat-id">DOM_06</div>
+          <div class="skill-cat-name">Visualization &amp; BI Analytics</div>
+          <div class="skill-items">
+            <span class="skill-item core">Power BI</span>
+            <span class="skill-item">Tableau</span>
+            <span class="skill-item">Matplotlib</span>
+            <span class="skill-item">Seaborn</span>
+            <span class="skill-item">KPI Dashboarding</span>
+            <span class="skill-item">Excel (VBA, XLOOKUP)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: EXPERIENCE, DUAL-DEGREE & HONOURS -->
+    <section class="section-block crosshair" id="credentials">
+      <div class="section-header">
+        <div>
+          <span class="section-index">05 // EXPERIENCE &amp; ACADEMIC DOSSIER</span>
+          <h2 class="section-title">Industry Track &amp; Dual-Degree Credentials</h2>
+        </div>
+        <p class="section-desc">
+          Combining rigorous mathematical foundations in Data Science at IIT Madras with Computer Science Engineering and applied analytics internships.
+        </p>
+      </div>
+
+      <div class="ledger-two-col">
+        <!-- Left: Work Experience + Honours -->
+        <div class="ledger-col">
+          <div class="ledger-subhead">Industry Experience</div>
+
+          <div class="timeline-entry">
+            <div class="entry-date">APR 2026 – JUL 2026</div>
+            <div class="entry-role">Data Analyst &amp; Automation Intern</div>
+            <div class="entry-org">Takkar Polychem Pvt. Ltd</div>
+            <ul class="entry-list">
+              <li>Analyzed multi-channel sales datasets to surface demand trends, optimize pricing/channel strategies, and improve overall commercial performance.</li>
+              <li>Designed and deployed operational automation systems including Hiring Management Systems, Apollo-based lead generation workflows, and internal ERP platforms.</li>
+            </ul>
+          </div>
+
+          <div class="timeline-entry">
+            <div class="entry-date">FEB 2026</div>
+            <div class="entry-role">Data Visualization Intern</div>
+            <div class="entry-org">Tata - Forage Virtual Program</div>
+            <ul class="entry-list">
+              <li>Engineered interactive Power BI dashboards for supply-chain telemetry, reducing executive decision-making turnaround time by <strong>20%</strong>.</li>
+              <li>Structured executive KPI views and visual narratives communicating actionable business intelligence to C-suite stakeholders.</li>
+            </ul>
+          </div>
+
+          <div class="ledger-subhead" style="margin-top: 36px;">Distinctions &amp; Leadership</div>
+          <ul class="honours-list">
+            <li>
+              <span class="honour-tag">AIR 04</span>
+              <span><strong>National Entrepreneurship Challenge (NEC)</strong>, IIT Bombay</span>
+            </li>
+            <li>
+              <span class="honour-tag">IIC</span>
+              <span><strong>Member, Institution’s Innovation Council</strong> - IIT Madras</span>
+            </li>
+            <li>
+              <span class="honour-tag">OSS</span>
+              <span><strong>GirlScript Summer of Code (GSSoC) Contributor</strong> &amp; Open Source Connect Recognition Award</span>
+            </li>
+            <li>
+              <span class="honour-tag">SPEAKER</span>
+              <span><strong>3× National-Level Presenter</strong> &amp; Invited Resource Person at D.I.E.T.</span>
+            </li>
+            <li>
+              <span class="honour-tag">CERTS</span>
+              <span>Certified Data Scientist (CodeWithHarry) · AI Training (Acmegrade) · AI &amp; Automation (Skill Nation)</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right: Dual Degree Academic Track -->
+        <div class="ledger-col">
+          <div class="ledger-subhead">Dual-Degree Academic Track</div>
+
+          <div class="edu-grid">
+            <div class="edu-card">
+              <div class="edu-top">
+                <span>2025 – PRESENT</span>
+                <span>CGPA: 7.5</span>
+              </div>
+              <div class="edu-degree">B.S. in Data Science &amp; Applications</div>
+              <div class="edu-school">Indian Institute of Technology (IIT) Madras</div>
+            </div>
+
+            <div class="edu-card">
+              <div class="edu-top">
+                <span>2023 – PRESENT</span>
+                <span>CGPA: 8.0</span>
+              </div>
+              <div class="edu-degree">B.Tech in Computer Science &amp; Engineering</div>
+              <div class="edu-school">HNB Garhwal Central University</div>
+            </div>
+
+            <div class="edu-card">
+              <div class="edu-top">
+                <span>CBSE BOARD</span>
+                <span>DISTINCTION</span>
+              </div>
+              <div class="edu-degree">Senior Secondary (XII): 88.8% · Secondary (X): 94.2%</div>
+              <div class="edu-school">Central Board of Secondary Education, New Delhi</div>
+            </div>
+          </div>
+
+          <div class="ledger-subhead">Engineering Focus Areas</div>
+          <p style="font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.68;">
+            Pursuing two rigorous degrees simultaneously has shaped how I approach AI engineering: pairing <strong>algorithmic &amp; systems fundamentals</strong> from Computer Science with <strong>statistical rigor &amp; data modeling</strong> from IIT Madras. I am actively looking for <strong>AI Engineer, GenAI/LLM, or Machine Learning Internships</strong> where I can ship reliable agentic pipelines, evaluation harnesses, and data-driven products.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER / DIRECT DISPATCH -->
+    <footer class="footer crosshair">
+      <div>
+        <span class="section-index">06 // DIRECT DISPATCH</span>
+        <h2 class="footer-heading">Ready to build grounded AI systems with your team.</h2>
+        <div class="contact-actions">
+          <button class="copy-email-btn" id="copyEmailBtn" data-email="sahejmalhotra2920@gmail.com">
+            Copy Email: sahejmalhotra2920@gmail.com
+          </button>
+          <a href="https://www.linkedin.com/in/sahej-malhotra-832872280" target="_blank" rel="noopener" class="btn-secondary">
+            LinkedIn ↗
+          </a>
+          <a href="https://github.com/Sahej3108" target="_blank" rel="noopener" class="btn-secondary">
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <div class="footer-links">
+          <a href="mailto:sahejmalhotra2920@gmail.com">Email</a>
+          <a href="tel:+918920108362">+91-8920108362</a>
+          <a href="https://github.com/Sahej3108" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/sahej-malhotra-832872280" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+        <div>SAHEJ MALHOTRA · NEW DELHI, INDIA</div>
+        <div>IIT MADRAS (B.S. DS) × HNBGU (B.TECH CSE)</div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. THEME TOGGLE (ARCHIVAL PAPER <-> CARBON COMPUTE)
+       ========================================================================== */
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('sahej_theme') || 'paper';
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'paper' ? '[ MODE: PAPER ]' : '[ MODE: CARBON ]';
+      localStorage.setItem('sahej_theme', theme);
+    }
+    applyTheme(savedTheme);
+
+    themeBtn.addEventListener('click', () => {
+      const next = htmlEl.getAttribute('data-theme') === 'paper' ? 'carbon' : 'paper';
+      applyTheme(next);
+    });
+
+    /* ==========================================================================
+       2. SMART PORTRAIT LOADER WITH FALLBACK & INSTANT LOCAL PREVIEW
+       ========================================================================== */
+    const portraitImg = document.getElementById('portraitImg');
+    const portraitFallback = document.getElementById('portraitFallback');
+    const photoFileInput = document.getElementById('photoFileInput');
+
+    const candidatePaths = ['./sahej.jpg', './sahej.png', './sahej.jpeg', './profile.jpg', './photo.jpg'];
+    let pathIdx = 0;
+
+    // Check if user previously previewed a photo in local browser storage
+    const cachedPortrait = localStorage.getItem('sahej_portrait_data');
+    if (cachedPortrait) {
+      portraitImg.src = cachedPortrait;
+    }
+
+    portraitImg.addEventListener('error', () => {
+      pathIdx++;
+      if (pathIdx < candidatePaths.length) {
+        portraitImg.src = candidatePaths[pathIdx];
+      } else {
+        portraitImg.style.display = 'none';
+        portraitFallback.style.display = 'flex';
+      }
+    });
+
+    portraitImg.addEventListener('load', () => {
+      portraitImg.style.display = 'block';
+      portraitFallback.style.display = 'none';
+    });
+
+    photoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        portraitImg.src = dataUrl;
+        try { localStorage.setItem('sahej_portrait_data', dataUrl); } catch (_) {}
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* ==========================================================================
+       3. INTERACTIVE CODEMIND LANGGRAPH STATE MACHINE & TRACE SIMULATOR
+       ========================================================================== */
+    const NODE_SPECS = {
+      rag: {
+        kicker: 'STAGE 01 // RAG GROUNDING',
+        title: 'Code & Standards Retriever (LangChain)',
+        body: 'Parses incoming source files and queries a vector store of coding standards, style guides, and architectural best practices so downstream LLM agents cite concrete rules instead of hallucinating preferences.',
+        log: '[RAG_RETRIEVER] Retrieved top-4 style & security guidelines (cosine >= 0.86) in 38ms.'
+      },
+      err: {
+        kicker: 'STAGE 02A // PARALLEL CLUSTER (3× AGENTS)',
+        title: 'Error & Edge-Case Detection Agents',
+        body: 'Three specialized agents execute concurrently on Groq LPUs to inspect exception handling, unhandled null states, boundary conditions, and subtle logic bugs.',
+        log: '[ERR_CLUSTER_x3] Flagged bare except clause on line 42 & unchecked None return on DB cursor (142ms).'
+      },
+      syn: {
+        kicker: 'STAGE 02B // PARALLEL CLUSTER (3× AGENTS)',
+        title: 'Syntax & Coding Standards Agents',
+        body: 'Cross-references code structure, type annotations, naming conventions, and modularity directly against the RAG-retrieved repository standards.',
+        log: '[SYNTAX_CLUSTER_x3] Verified PEP-8 compliance; suggested explicit return type hints on async handlers (129ms).'
+      },
+      scale: {
+        kicker: 'STAGE 02C // PARALLEL CLUSTER (3× AGENTS)',
+        title: 'Scalability & Performance Agents',
+        body: 'Evaluates algorithmic time/space complexity, N+1 query patterns, synchronous I/O bottlenecks, and memory allocation inside loops.',
+        log: '[SCALE_CLUSTER_x3] Detected O(N) sequential SQL query inside loop; proposed batched WHERE IN fetch (151ms).'
+      },
+      mgr: {
+        kicker: 'STAGE 03 // HIERARCHICAL AGGREGATION',
+        title: 'Category Review Managers',
+        body: 'Evaluates raw findings from all 9 parallel sub-agents, strips duplicate warnings, scores severity, and packages structured JSON critiques.',
+        log: '[REVIEW_MANAGERS] Consolidated 11 raw agent observations into 4 high-confidence actionable findings.'
+      },
+      conflict: {
+        kicker: 'STAGE 04 // STATE ARBITRATION',
+        title: 'Conflict Resolution Manager',
+        body: 'Resolves disagreements when parallel clusters propose incompatible changes-for example, balancing Scalability batching against Syntax line-complexity constraints.',
+        log: '[CONFLICT_MGR] Arbitrated Scalability vs Readability tension -> prioritized batched async generator helper.'
+      },
+      refactor: {
+        kicker: 'STAGE 05A // CODE SYNTHESIS',
+        title: 'Refactoring Agent',
+        body: 'Generates a clean, drop-in refactored code revision strictly implementing the Conflict Manager’s arbitrated consensus.',
+        log: '[REFACTOR_AGENT] Synthesized unified diff (-14 / +19 lines) eliminating N+1 query & adding typed error guard.'
+      },
+      valid: {
+        kicker: 'STAGE 05B // VERIFICATION & VIZ',
+        title: 'Validation & Workflow Visualization Agent',
+        body: 'Audits the refactored code to confirm zero regressions and renders an interactive workflow diagram in Streamlit tracing the review path.',
+        log: '[VALIDATION_OK] AST syntax valid; all 4 consensus criteria satisfied. Rendered workflow graph to Streamlit UI.'
+      }
+    };
+
+    const dagNodes = document.querySelectorAll('.dag-node');
+    const inspKicker = document.getElementById('inspKicker');
+    const inspTitle = document.getElementById('inspTitle');
+    const inspBody = document.getElementById('inspBody');
+    const inspLog = document.getElementById('inspLog');
+    const runTraceBtn = document.getElementById('runTraceBtn');
+
+    function selectDagNode(key, appendLog = false, ts = '00:00.12') {
+      const spec = NODE_SPECS[key];
+      if (!spec) return;
+
+      dagNodes.forEach(n => {
+        if (n.dataset.node === key) n.classList.add('active');
+        else n.classList.remove('active');
+      });
+
+      inspKicker.textContent = spec.kicker;
+      inspTitle.textContent = spec.title;
+      inspBody.textContent = spec.body;
+
+      if (appendLog) {
+        const line = document.createElement('div');
+        line.innerHTML = `<span class="log-ts">[${ts}]</span> <span class="log-ok">${spec.log}</span>`;
+        inspLog.appendChild(line);
+        inspLog.scrollTop = inspLog.scrollHeight;
+      }
+    }
+
+    dagNodes.forEach(node => {
+      node.addEventListener('click', () => {
+        dagNodes.forEach(n => n.classList.remove('completed'));
+        selectDagNode(node.dataset.node, true, 'MANUAL');
+      });
+    });
+
+    runTraceBtn.addEventListener('click', () => {
+      runTraceBtn.disabled = true;
+      runTraceBtn.textContent = '⟳ Executing Stateful LangGraph Trace...';
+      dagNodes.forEach(n => n.classList.remove('active', 'completed'));
+      inspLog.innerHTML = `<div><span class="log-ts">[00:00.00]</span> <span class="log-tag">[TRACE_START]</span> Dispatching sample Python PR (order_service.py) through Groq LPU pipeline...</div>`;
+
+      const sequence = [
+        { key: 'rag', delay: 400, ts: '00:00.08' },
+        { key: 'err', delay: 1050, ts: '00:00.22' },
+        { key: 'syn', delay: 1450, ts: '00:00.24' },
+        { key: 'scale', delay: 1850, ts: '00:00.27' },
+        { key: 'mgr', delay: 2550, ts: '00:00.41' },
+        { key: 'conflict', delay: 3300, ts: '00:00.56' },
+        { key: 'refactor', delay: 4050, ts: '00:00.78' },
+        { key: 'valid', delay: 4750, ts: '00:00.93' }
+      ];
+
+      sequence.forEach((step, idx) => {
+        setTimeout(() => {
+          if (idx > 0) {
+            const prev = document.querySelector(`.dag-node[data-node="${sequence[idx - 1].key}"]`);
+            if (prev) prev.classList.add('completed');
+          }
+          selectDagNode(step.key, true, step.ts);
+
+          if (idx === sequence.length - 1) {
+            setTimeout(() => {
+              const last = document.querySelector(`.dag-node[data-node="${step.key}"]`);
+              if (last) last.classList.add('completed');
+              runTraceBtn.disabled = false;
+              runTraceBtn.textContent = '▶ Re-Run Simulated Review Trace';
+            }, 400);
+          }
+        }, step.delay);
+      });
+    });
+
+    /* ==========================================================================
+       4. PROJECT CATEGORY FILTER
+       ========================================================================== */
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const filter = tab.dataset.filter;
+
+        projectCards.forEach(card => {
+          if (filter === 'all' || card.dataset.cat === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    /* ==========================================================================
+       5. CLIENT-SIDE RAG WORKBENCH OVER SAHEJ'S RESUME CORPUS
+       ========================================================================== */
+    const RESUME_CORPUS = [
+      {
+        id: 'chk_01',
+        section: 'Projects / CodeMind',
+        page: 'p.1',
+        keywords: ['codemind', 'agent', 'agents', 'multi-agent', 'langgraph', 'conflict', 'refactor', 'refactoring', 'validation', 'groq', 'parallel', 'review', 'code', 'disagreement', 'arbitration', 'hierarchy', 'hierarchical'],
+        text: 'CodeMind orchestrates 9 parallel specialized LLM agents (3 each for error detection, syntax & coding standards, and scalability) in a stateful LangGraph workflow. Review Managers evaluate findings, a Conflict Manager resolves agent disagreements, a Refactoring Agent patches code, and a Validation Agent verifies changes via Groq API.',
+        synthesis: 'In <strong>CodeMind</strong>, Sahej designed a stateful LangGraph hierarchy where 9 parallel agents inspect errors, syntax, and scalability simultaneously <span class="cite-tag" data-cite="chk_01">[chk_01]</span>. Rather than concatenating noisy critiques, Category Review Managers filter findings and pass competing suggestions to a dedicated <strong>Conflict Manager</strong>, which arbitrates trade-offs before the Refactoring and Validation agents emit verified code.'
+      },
+      {
+        id: 'chk_02',
+        section: 'Projects / RAG PDF QA',
+        page: 'p.1',
+        keywords: ['rag', 'hallucination', 'hallucinations', 'pdf', 'faiss', 'chunking', 'overlapping', 'embeddings', 'sentence-transformers', 'retrieval', 'semantic', 'citation', 'citations', 'page', 'context', 'grounded', 'vector', 'chromadb'],
+        text: 'Built a RAG PDF Question-Answering System using Python, LangChain, FAISS, and Sentence-Transformers. Implemented PDF extraction, overlapping chunking, vector indexing, and top-k semantic retrieval. Reduced hallucinations by restricting the LLM strictly to retrieved context and returning source page references.',
+        synthesis: 'Sahej mitigates LLM hallucinations at two layers <span class="cite-tag" data-cite="chk_02">[chk_02]</span>: first, using <strong>overlapping semantic chunking</strong> and Sentence-Transformer embeddings in <strong>FAISS</strong> so top-k retrieval preserves boundary context; second, enforcing strict context-restricted prompts that require source page citations and forbid relying on unverified parametric memory.'
+      },
+      {
+        id: 'chk_03',
+        section: 'Education & Honours',
+        page: 'p.1',
+        keywords: ['iit', 'madras', 'education', 'degree', 'dual', 'btech', 'bs', 'cgpa', 'university', 'air', 'nec', 'bombay', 'rank', 'entrepreneurship', 'cbse', 'school', 'academic', 'background'],
+        text: 'Dual-degree candidate pursuing B.S. Data Science at Indian Institute of Technology (IIT) Madras (CGPA: 7.5, 2025–Present) alongside B.Tech Computer Science & Engineering at HNB Garhwal Central University (CGPA: 8.0, 2023–Present). Achieved AIR 4 at the IIT Bombay National Entrepreneurship Challenge (NEC); Class X CBSE: 94.2%, Class XII: 88.8%.',
+        synthesis: 'Sahej is a <strong>dual-degree undergraduate</strong> combining a <strong>B.S. in Data Science at IIT Madras</strong> (7.5 CGPA) with a <strong>B.Tech in Computer Science &amp; Engineering</strong> at HNB Garhwal Central University (8.0 CGPA) <span class="cite-tag" data-cite="chk_03">[chk_03]</span>. Nationally, she secured <strong>All-India Rank 4 (AIR 4)</strong> at IIT Bombay’s National Entrepreneurship Challenge (NEC) and serves on IIT Madras’s Institution’s Innovation Council.'
+      },
+      {
+        id: 'chk_04',
+        section: 'Work Experience',
+        page: 'p.1',
+        keywords: ['intern', 'internship', 'internships', 'work', 'experience', 'tata', 'takkar', 'polychem', 'power', 'bi', 'powerbi', 'dashboard', 'dashboards', 'automation', 'apollo', 'erp', 'supply', 'executive', 'stakeholders', 'impact', 'business'],
+        text: 'Data Analyst & Automation Intern at Takkar Polychem Pvt. Ltd (Apr–Jul 2026): analyzed sales trends and built Hiring Management Systems, Apollo lead-generation workflows, and ERP solutions. Data Visualization Intern at Tata Forage Program (Feb 2026): built supply-chain Power BI dashboards reducing executive decision-making time by 20%.',
+        synthesis: 'Across her analytics and automation roles, Sahej delivered measurable business tooling <span class="cite-tag" data-cite="chk_04">[chk_04]</span>: at <strong>Takkar Polychem</strong>, she analyzed sales performance and shipped Hiring Management Systems, Apollo lead-gen automations, and ERP workflows; in the <strong>Tata</strong> program, her supply-chain Power BI KPI dashboards cut executive decision-making time by <strong>20%</strong>.'
+      },
+      {
+        id: 'chk_05',
+        section: 'Classical ML Pipelines',
+        page: 'p.1',
+        keywords: ['churn', 'machine', 'learning', 'ml', 'random', 'forest', 'logistic', 'regression', 'accuracy', 'classification', 'book', 'recommendation', 'collaborative', 'filtering', 'flask', 'sql', 'eda', 'scikit', 'scikit-learn'],
+        text: 'Built Customer Churn Prediction models (Random Forest, Logistic Regression) achieving 82%+ accuracy on 7,000+ customer records with SQL pipelines and Power BI dashboards. Built a Book Recommendation System using collaborative filtering across 10,000+ user-book interactions deployed via Flask.',
+        synthesis: 'In classical ML, Sahej has built end-to-end pipelines from EDA to web deployment <span class="cite-tag" data-cite="chk_05">[chk_05]</span>: her <strong>Customer Churn classifier</strong> (Random Forest &amp; Logistic Regression) reached <strong>82%+ accuracy</strong> on 7,000+ records backed by SQL and Power BI, while her <strong>Collaborative Filtering engine</strong> serves personalized recommendations from 10,000+ interactions via a Flask API.'
+      },
+      {
+        id: 'chk_06',
+        section: 'Technical Skills',
+        page: 'p.1',
+        keywords: ['skills', 'stack', 'python', 'languages', 'tools', 'libraries', 'sql', 'mysql', 'java', 'c++', 'pandas', 'numpy', 'streamlit', 'openai', 'gemini', 'huggingface', 'tableau'],
+        text: 'Technical Stack - Languages: Python, SQL, MySQL, C, Java, C++. GenAI: RAG, LLMs, LangChain, LangGraph, FAISS, ChromaDB, Groq API, Hugging Face, OpenAI/Gemini APIs. ML & Data: Scikit-learn, Pandas, NumPy, EDA, ETL, Flask, REST APIs, Streamlit, Power BI, Tableau, Git.',
+        synthesis: 'Her primary stack centers on <strong>Python, SQL, LangGraph, LangChain, FAISS/ChromaDB, and Scikit-learn</strong>, complemented by fast inference APIs (Groq, OpenAI, Gemini), data manipulation (Pandas, NumPy), and deployment/BI layers (Flask, Streamlit, Power BI) <span class="cite-tag" data-cite="chk_06">[chk_06]</span>.'
+      },
+      {
+        id: 'chk_07',
+        section: 'Open Source & Community',
+        page: 'p.1',
+        keywords: ['open', 'source', 'girlscript', 'gssoc', 'innovation', 'council', 'speaker', 'presenter', 'leadership', 'certifications', 'community'],
+        text: 'GirlScript Summer of Code (GSSoC) Contributor and Open Source Connect Recognition Award recipient. Member of Institution’s Innovation Council at IIT Madras, 3x National-Level Presenter, and Resource Person at D.I.E.T.',
+        synthesis: 'Beyond coursework, Sahej is an active open-source contributor recognized in <strong>GirlScript Summer of Code (GSSoC)</strong> and Open Source Connect, an IIC member at IIT Madras, and a 3× national-level presenter <span class="cite-tag" data-cite="chk_07">[chk_07]</span>.'
+      },
+      {
+        id: 'chk_08',
+        section: 'Contact & Availability',
+        page: 'p.1',
+        keywords: ['contact', 'email', 'phone', 'hire', 'location', 'delhi', 'github', 'linkedin', 'available', 'availability', 'role'],
+        text: 'Sahej Malhotra is based in New Delhi, India, actively seeking AI Engineer, Machine Learning, or Generative AI Internships. Contact: sahejmalhotra2920@gmail.com | +91-8920108362 | github.com/Sahej3108.',
+        synthesis: 'Based in <strong>New Delhi</strong>, Sahej is actively available for <strong>AI Engineer, GenAI/RAG, and Machine Learning Internship</strong> roles <span class="cite-tag" data-cite="chk_08">[chk_08]</span>. You can reach her directly at <code>sahejmalhotra2920@gmail.com</code> or <code>+91-8920108362</code>.'
+      }
+    ];
+
+    const STOP_WORDS = new Set(['the','and','for','with','how','does','what','tell','about','her','she','has','have','who','why','are','was','from','that','this','into','over','can','you']);
+
+    function tokenize(str) {
+      return str
+        .toLowerCase()
+        .replace(/[^a-z0-9+#-\s]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 1 && !STOP_WORDS.has(w));
+    }
+
+    function scoreChunk(queryTokens, chunk) {
+      if (queryTokens.length === 0) return 0;
+      const bodyTokens = new Set(tokenize(chunk.text + ' ' + chunk.section));
+      const kwSet = new Set(chunk.keywords);
+
+      let hits = 0;
+      queryTokens.forEach(qt => {
+        if (kwSet.has(qt)) hits += 2.2;
+        else if (bodyTokens.has(qt)) hits += 1.1;
+        else {
+          // Prefix/stem match for technical terms (e.g. hallucinate -> hallucination)
+          for (const kw of kwSet) {
+            if ((qt.length >= 4 && kw.startsWith(qt.slice(0, 4))) || (kw.length >= 4 && qt.startsWith(kw.slice(0, 4)))) {
+              hits += 1.35;
+              break;
+            }
+          }
+        }
+      });
+
+      const raw = hits / (Math.sqrt(queryTokens.length) * 2.35);
+      return Math.min(0.97, Number(raw.toFixed(2)));
+    }
+
+    const ragForm = document.getElementById('ragForm');
+    const ragInput = document.getElementById('ragInput');
+    const chunksList = document.getElementById('chunksList');
+    const ragAnswerBody = document.getElementById('ragAnswerBody');
+    const ragGuardBadge = document.getElementById('ragGuardBadge');
+    const ragLatency = document.getElementById('ragLatency');
+
+    function executeRagQuery(queryText) {
+      const t0 = performance.now();
+      const qTokens = tokenize(queryText);
+
+      const scored = RESUME_CORPUS
+        .map(chunk => ({ chunk, score: scoreChunk(qTokens, chunk) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      const topScore = scored[0] ? scored[0].score : 0;
+      const GROUNDING_THRESHOLD = 0.20;
+
+      // Render Top-3 Chunks
+      chunksList.innerHTML = scored.map(({ chunk, score }) => {
+        const isLow = score < GROUNDING_THRESHOLD;
+        return `
+          <div class="chunk-card" id="card_${chunk.id}">
+            <div class="chunk-meta">
+              <span>${chunk.id} · ${chunk.section} (${chunk.page})</span>
+              <span class="chunk-score ${isLow ? 'low' : ''}">sim: ${score.toFixed(2)}</span>
+            </div>
+            <div class="chunk-text">${chunk.text}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Check Anti-Hallucination Abstention Guard
+      if (topScore < GROUNDING_THRESHOLD) {
+        ragGuardBadge.textContent = 'GUARD: ABSTAINED (UNGROUNDED)';
+        ragGuardBadge.style.color = 'var(--warn)';
+        ragAnswerBody.innerHTML = `
+          <div class="abstain-box">
+            <strong>[CONTEXT INSUFFICIENT - GENERATION BLOCKED]</strong><br/><br/>
+            Top retrieved chunk scored <strong>${topScore.toFixed(2)}</strong>, below the <strong>0.20</strong> grounding threshold for query: <em>"${queryText.replace(/</g, '&lt;')}"</em>.<br/><br/>
+            Just like Sahej’s production FAISS PDF Q&amp;A pipeline, the synthesizer abstains rather than fabricating an ungrounded answer outside the verified document corpus.
+          </div>
+        `;
+      } else {
+        ragGuardBadge.textContent = 'GUARD: VERIFIED_GROUNDED';
+        ragGuardBadge.style.color = 'var(--ok)';
+
+        // Combine top 1-2 relevant syntheses
+        const relevant = scored.filter(s => s.score >= 0.32).slice(0, 2);
+        const chosen = relevant.length ? relevant : [scored[0]];
+        ragAnswerBody.innerHTML = chosen.map(item => `<p style="margin-bottom:12px;">${item.chunk.synthesis}</p>`).join('');
+
+        // Interactive hover/click citation highlighting
+        ragAnswerBody.querySelectorAll('.cite-tag').forEach(tag => {
+          const targetId = 'card_' + tag.dataset.cite;
+          tag.addEventListener('mouseenter', () => {
+            const el = document.getElementById(targetId);
+            if (el) el.classList.add('highlighted');
+          });
+          tag.addEventListener('mouseleave', () => {
+            const el = document.getElementById(targetId);
+            if (el) el.classList.remove('highlighted');
+          });
+        });
+      }
+
+      const elapsed = Math.max(1, Math.round(performance.now() - t0));
+      ragLatency.textContent = `RETRIEVAL: ${elapsed}ms · TOP_SIM: ${topScore.toFixed(2)}`;
+    }
+
+    ragForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = ragInput.value.trim();
+      if (val) executeRagQuery(val);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ragInput.value = btn.dataset.q;
+        executeRagQuery(btn.dataset.q);
+      });
+    });
+
+    // Initialize RAG Workbench with default architectural query
+    const initialQuery = 'How does CodeMind resolve agent conflicts during code review?';
+    ragInput.value = initialQuery;
+    executeRagQuery(initialQuery);
+
+    /* ==========================================================================
+       6. ONE-CLICK EMAIL COPY
+       ========================================================================== */
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    copyEmailBtn.addEventListener('click', () => {
+      const email = copyEmailBtn.dataset.email;
+      navigator.clipboard.writeText(email).then(() => {
+        const original = copyEmailBtn.textContent;
+        copyEmailBtn.textContent = '[ COPIED: sahejmalhotra2920@gmail.com ]';
+        setTimeout(() => {
+          copyEmailBtn.textContent = original;
+        }, 2200);
+      });
+    });
+  </script>
+</body>
+</html>
+```
